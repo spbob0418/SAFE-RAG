@@ -1,98 +1,98 @@
 # SafeRAG
 
-Natural Questions와 Wikipedia passage를 이용한 검색, BGE reranking, FLAN-T5 추론 및 feedback 실험 코드입니다.
+Experimental code for retrieval, BGE reranking, FLAN-T5 inference, and feedback using Natural Questions and Wikipedia passages.
 
-## 폴더 구성
+## Directory Structure
 
 ```text
 saferag/
-├── saferag/                  # 재사용하는 feedback 모듈과 공통 경로 설정
+├── saferag/                  # Reusable feedback modules and shared path configuration
 │   ├── feedback_module.py
 │   ├── paths.py
-│   └── experimental/         # feedback_module_copy.py 실험 버전
+│   └── experimental/         # Experimental feedback_module_copy.py implementation
 ├── scripts/
-│   ├── embedding/            # BGE-M3, BM25, ColBERT, Contriever 임베딩
-│   ├── indexing/             # Contriever 인덱스 생성
-│   ├── retrieval/            # 검색 및 검색 결과 생성
+│   ├── embedding/            # BGE-M3, BM25, ColBERT, and Contriever embeddings
+│   ├── indexing/             # Contriever index construction
+│   ├── retrieval/            # Retrieval and retrieval result generation
 │   ├── reranking/            # BGE-M3 reranking
-│   └── archive/              # 기존 Test 버전 스크립트
+│   └── archive/              # Earlier Test scripts
 ├── notebooks/
-│   ├── training/             # FLAN-T5 학습
-│   ├── inference/            # FLAN-T5 추론 및 feedback
-│   ├── evaluation/           # 평가
-│   ├── preprocessing/        # 학습·추론 데이터 구성
-│   └── archive/              # 기존 copy 버전 노트북
-└── local/                    # Git에서 제외하는 데이터·모델·실험 결과
+│   ├── training/             # FLAN-T5 training
+│   ├── inference/            # FLAN-T5 inference and feedback
+│   ├── evaluation/           # Evaluation
+│   ├── preprocessing/        # Training and inference data preparation
+│   └── archive/              # Earlier copy notebooks
+└── local/                    # Data, models, and experiment outputs excluded from Git
     ├── data/{raw,processed}/
     ├── artifacts/{embeddings,indexes}/
     ├── models/
     ├── outputs/{retrieval,inference,batches,annotations}/
     ├── archives/
-    ├── private/              # API 키 문자열이 있는 비공개 노트북
-    ├── backups/              # 정리 전 소스와 노트북 출력 원본
+    ├── private/              # Private notebooks containing API key strings
+    ├── backups/              # Original source files and notebook outputs before reorganization
     └── cache/
 ```
 
-기존 파일명은 실험 버전을 구분할 수 있도록 유지했습니다. `copy` 노트북과 일부 `Test` 스크립트는 `archive/`에서 확인할 수 있습니다. `scripts/retrieval/colbertTest.py`는 ColBERT 검색 스크립트입니다.
+Original filenames have been preserved to distinguish experiment variants. Notebooks with `copy` in their names and some `Test` scripts are stored in `archive/`. The `scripts/retrieval/colbertTest.py` file is the ColBERT retrieval script.
 
-## 로컬 데이터
+## Local Data
 
-Git 저장소에는 코드와 출력이 제거된 노트북을 포함합니다. 약 406GiB의 데이터·모델·인덱스는 `local/`에 보관하며, GitHub에서 clone해도 내려받아지지 않습니다.
+The Git repository is intended to contain code and notebooks with their outputs cleared. Approximately 406 GiB of data, models, and indexes are stored locally under `local/` and are not downloaded when cloning the repository from GitHub.
 
-| 기존 위치 | 정리 후 위치 |
+| Original Location | Location After Reorganization |
 | --- | --- |
 | `wiki.json`, `datasets/` | `local/data/raw/` |
-| `Devdata.jsonl`, `qpp_train.jsonl` 등 | `local/data/processed/` |
-| `*.npy`, passage ID JSON, `wikipedia_embeddings/` | `local/artifacts/embeddings/` |
+| `Devdata.jsonl`, `qpp_train.jsonl`, etc. | `local/data/processed/` |
+| `*.npy`, passage ID JSON files, `wikipedia_embeddings/` | `local/artifacts/embeddings/` |
 | `*.index`, `bm25_wiki_with_title/` | `local/artifacts/indexes/` |
 | `isUse_train/`, `flan_t5_qpp/` | `local/models/` |
 | `nq_*.json` | `local/outputs/retrieval/` |
 | `SafeRag*.jsonl`, `RagResult.jsonl` | `local/outputs/inference/` |
 | `TrainBatch*.jsonl`, `OpenAI_*`, `Test_T/` | `local/outputs/batches/` |
-| `*Annotation*` 폴더 | `local/outputs/annotations/` |
+| `*Annotation*` directories | `local/outputs/annotations/` |
 | `wikipedia_embeddings.tar` | `local/archives/` |
 
-전체 이동 기록은 로컬의 `local/backups/before_reorganization/migration.json`에 있습니다. 정리 전 Python 파일과 노트북 원본은 같은 폴더의 `source/` 아래에 보관합니다. 기존 학습 결과와 노트북 실행 출력은 이 로컬 백업에서 확인할 수 있습니다.
+The complete migration log is stored locally at `local/backups/before_reorganization/migration.json`. Original Python files and notebooks from before the reorganization are kept in the `source/` subdirectory of the same backup folder. Previous training results and notebook execution outputs are available in this local backup.
 
-새 환경에서는 필요한 데이터를 위 위치에 별도로 복원해야 합니다. 데이터 다운로드 링크와 모델 배포 주소는 아직 등록하지 않았습니다.
+When setting up a new environment, restore the required data separately to the locations listed above. Data download links and model distribution URLs have not yet been provided.
 
-## 실행 방법
+## Running the Experiments
 
-기존 실험 환경의 Python과 GPU 라이브러리를 사용하세요. 주요 의존성은 PyTorch, Transformers, Datasets, NumPy, pandas, tqdm, BM25S, PyStemmer, FlagEmbedding, FAISS입니다. 학습 노트북은 Evaluate 등을 추가로 사용합니다. GPU/CUDA 환경에 맞는 버전 조합을 확인해야 하며, 검증되지 않은 버전을 고정한 의존성 파일은 제공하지 않습니다.
+Use the Python and GPU libraries from the original experiment environment. The main dependencies are PyTorch, Transformers, Datasets, NumPy, pandas, tqdm, BM25S, PyStemmer, FlagEmbedding, and FAISS. Training notebooks also use Evaluate and additional libraries. Check version compatibility with your GPU and CUDA environment; no dependency file with unverified pinned versions is provided.
 
-저장소 루트에서 실행하는 예:
+Run the following commands from the repository root:
 
 ```bash
-# 빈 출력 폴더 준비: 데이터 다운로드나 모델 로딩은 하지 않습니다.
+# Create empty output directories without downloading data or loading models.
 python -m saferag.paths
 
-# Wikipedia corpus로 BM25 인덱스 생성
+# Build a BM25 index from the Wikipedia corpus.
 python scripts/embedding/bm25Embedding.py
 
-# Natural Questions dev 검색
+# Retrieve passages for the Natural Questions development set.
 python scripts/retrieval/bm25Retrieval_dev.py
 
-# Contriever 검색 결과에 BGE reranking 적용
+# Apply BGE reranking to Contriever retrieval results.
 python scripts/reranking/bgeM3_Contriever_Dev.py
 ```
 
-스크립트의 로컬 경로는 `saferag/paths.py`에서 저장소 위치를 기준으로 계산합니다. 스크립트 실행 시 필요한 출력 폴더를 준비합니다. 모델·corpus·인덱스가 없으면 해당 입력을 사용하는 단계는 실행할 수 없습니다.
+Local paths are resolved relative to the repository location by `saferag/paths.py`. Scripts create the output directories they need when run. Steps that require models, a corpus, or indexes cannot run until those inputs are available.
 
-일부 스크립트와 노트북은 저장소 옆의 `../Adaptive-RAG/`에서 `processed_data/nq/{train,dev}.jsonl`과 `raw_data/wiki/psgs_w100.tsv`를 읽습니다. 다른 위치를 사용하려면 실행 전에 설정하세요.
+Some scripts and notebooks read `processed_data/nq/{train,dev}.jsonl` and `raw_data/wiki/psgs_w100.tsv` from a neighboring `../Adaptive-RAG/` directory. To use a different location, set the following environment variable before running them:
 
 ```bash
 export ADAPTIVE_RAG_ROOT=/absolute/path/to/Adaptive-RAG
 ```
 
-노트북은 저장소 안에서 열고 **첫 번째 경로 설정 셀부터** 실행하세요. 이 셀이 로컬 `saferag` 패키지를 import할 수 있도록 경로를 설정합니다.
+Open notebooks from within the repository and **run the first path setup cell before any other cells**. This cell configures the import path for the local `saferag` package.
 
 ```python
 from saferag.feedback_module import Feedback
 ```
 
-원래 실험 알고리즘과 모델 설정은 유지했으며, 정리 과정에서 전체 학습·추론을 다시 실행하지는 않았습니다.
+The original experimental algorithms and model settings have been preserved. Full training and inference were not rerun during the reorganization.
 
-## GitHub에 반영
+## Pushing Changes to GitHub
 
 ```bash
 git status --short
@@ -102,6 +102,6 @@ git commit -m "Organize SafeRAG code, notebooks, and local artifacts"
 git push origin main
 ```
 
-`local/`은 `.gitignore`로 제외됩니다. API 키 문자열이 있는 `openAPI` 노트북 두 개도 `local/private/`에만 보관합니다. 공개하려면 키를 제거하고 환경변수로 바꾼 뒤 별도로 검토해야 합니다.
+The `local/` directory is excluded by `.gitignore`. Two `openAPI` notebooks containing API key strings are also kept only in `local/private/`. Before publishing them, remove the keys, replace them with environment variables, and review the notebooks separately.
 
-이번 정리는 현재 작업 파일을 정리합니다. 이전 커밋에 이미 포함된 노트북 출력은 Git 이력에 남아 있습니다.
+The reorganization applies to the current working files. Notebook outputs already included in earlier commits remain in the original repository's Git history.
