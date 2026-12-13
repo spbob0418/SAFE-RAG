@@ -1,0 +1,89 @@
+# Local data, models, generated outputs, private notebooks, and original backups.
+/local/
+
+# Also exclude legacy locations if an older script recreates them.
+/datasets/
+/wikipedia_embeddings/
+/bm25_wiki_with_title/
+/Annotation_Output/
+/Annotation_Dev_Output/
+/Retrieval_Annotation_Output/
+/Retrieval_Annotation_Output_Dev/
+/OpenAI_Train_Batch/
+/OpenAI_Train_Batch_Retrieval/
+/OpenAI_Dev_Batch/
+/OpenAI_Dev_Batch_Retrieval/
+/Test_T/
+
+# Root-level JSON/JSONL/TSV files are experiment data and retrieval results.
+# Keep future configuration and sample files in separate directories.
+/*.json
+/*.jsonl
+/*.tsv
+
+# Trained models and checkpoints.
+/isUse_train/
+/flan_t5_qpp/
+checkpoint-*/
+
+# Model weights, embeddings, and retrieval indexes.
+*.npy
+*.npz
+*.index
+*.faiss
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+*.model
+
+# Downloaded archives and compressed data.
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+*.gz
+*.bz2
+*.xz
+*.7z
+
+# Python environments, bytecode, and tool caches.
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Training logs and local batch/job identifiers.
+runs/
+wandb/
+logs/
+*.log
+/*batch_file_ids.txt
+/*batch_job_ids.txt
+/oralce_dev_problem_ids.txt
+
+# Local credentials. Keep only placeholder environment templates in Git.
+.env
+.env.*
+!.env.example
+!.env.template
+*.pem
+*.key
+
+# These notebooks contain API-key-like strings. Sanitize before unignoring.
+openAPI*.ipynb
+
+# Temporary package-install output and editor/OS files.
+/=3.45
+.DS_Store
+.idea/
+*.swp
+*.swo
+*~
